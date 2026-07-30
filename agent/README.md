@@ -281,11 +281,32 @@ LLM_PROVIDER=openai_compatible
 LLM_MODEL=<批准的模型>
 LLM_BASE_URL=<OpenAI-compatible API 根地址>
 LLM_API_KEY=<如 endpoint 要求则提供>
+LLM_API_MODE=chat_completions
 LLM_JSON_MODE=true
 LLM_JSON_SCHEMA_MODE=false
 LLM_EMBED_SCHEMA_IN_PROMPT=true
 LLM_REASONING_EFFORT=medium
 ```
+
+`LLM_API_MODE=chat_completions` 使用传统同步 `/chat/completions`；BridgeX
+Codex channel 等只接受流式 `/responses` 的 endpoint 应设置为
+`LLM_API_MODE=responses_stream`。
+
+对于要求流式 `/responses` 且可能短暂过载的 provider，推荐在未提交的 `.env` 中使用以下非敏感配置：
+
+```dotenv
+LLM_API_MODE=responses_stream
+LLM_TIMEOUT_SECONDS=180
+LLM_MAX_RETRIES=5
+LLM_RETRY_BACKOFF_BASE_SECONDS=2
+LLM_RETRY_BACKOFF_MAX_SECONDS=10
+LLM_JSON_MODE=true
+LLM_JSON_SCHEMA_MODE=true
+LLM_EMBED_SCHEMA_IN_PROMPT=false
+LLM_REASONING_EFFORT=medium
+```
+
+该配置保留 `medium` 推理等级，通过 Responses API 的严格 JSON Schema 约束输出，并对短暂过载进行递增等待；真实 endpoint、模型名和 API Key 仍须通过未提交的 `.env` 或 secret manager 提供。
 
 生产启动会拒绝 FakeLLM、弱 API Key、缺失 endpoint、开放 demo/docs 或非 `r35` Prompt。
 
