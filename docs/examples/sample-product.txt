@@ -1,0 +1,5 @@
+Synthetic reference material for API documentation.
+
+Example Bio Services uses a documented quality process for early process
+development planning. This fictional material does not claim clinical,
+regulatory, manufacturing, or commercial approval.

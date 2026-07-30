@@ -1,0 +1,34 @@
+{
+  "channel": "email",
+  "stage": "first_touch",
+  "language": "English",
+  "sender": {
+    "name": "Jordan Lee",
+    "title": "Business Development Manager"
+  },
+  "sender_company": {
+    "name": "Example Bio Services",
+    "description": "A fictional development services company."
+  },
+  "product": {
+    "name": "Early Process Development",
+    "description": "A fictional service used only for documentation.",
+    "proof_points": [
+      "Documented quality process"
+    ]
+  },
+  "target_company": {
+    "name": "Target Therapeutics",
+    "description": "A fictional biotechnology company.",
+    "region": "United Kingdom"
+  },
+  "contact": {
+    "name": "Alex Morgan",
+    "title": "R&D Director",
+    "current_company": "Target Therapeutics"
+  },
+  "compliance_constraints": [
+    "Do not invent clinical-stage claims."
+  ],
+  "user_instruction": "Keep the tone calm and exploratory."
+}

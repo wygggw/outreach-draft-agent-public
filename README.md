@@ -18,7 +18,7 @@ Agent 会同时返回切入点、CTA、事实来源、假设、信息缺口、�
 - 严重编造、无效输出、Hard fail：均为 0
 - 自动测试：见下方验证命令
 
-当前本地验收固定使用 `r35`。开发者自评分数是阶段性证据，不能替代后续独立评审，也不代表公司已经批准正式发布。
+当前候选文案策略是 `r35`。无密钥本地模式使用 FakeLLM 和基础契约 Prompt 验证 API、文件、安全和错误流程；`r35` 的文案质量证据来自仓库中保存的固定模型运行与评测结果。开发者自评分数是阶段性证据，不能替代后续独立评审，也不代表公司已经批准正式发布。
 
 ## 目录
 
@@ -47,6 +47,13 @@ uv run uvicorn outreach_agent.main:app --reload
 - Portal：<http://127.0.0.1:8000/portal>
 
 生产配置、Portal 和容器启动见 [`agent/README.md`](agent/README.md)。
+
+可复制的 API 示例：
+
+- [JSON 请求](docs/examples/outreach-request.json)
+- [JSON 成功响应](docs/examples/outreach-response.json)
+- [上传用虚构材料](docs/examples/sample-product.txt)
+- [完整调用、文件上传、认证和错误说明](agent/README.md#api-调用示例)
 
 ## 当前验收方式
 
