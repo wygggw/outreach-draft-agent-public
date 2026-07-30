@@ -1,0 +1,52 @@
+{
+  "decision": "passed",
+  "decision_scope": "technical_checks_and_developer_self_review",
+  "final_release_status": "pending_independent_review",
+  "release": {
+    "name": "Outreach Draft Agent",
+    "prompt_variant": "r35",
+    "prompt_version": "stage-c-r3.5-v0.16",
+    "model": "gpt-5.6-sol",
+    "reasoning_effort": "medium",
+    "case_count": 14,
+    "source_eval_sha256": "061A47BCBDD3335B5E5F44518026C5F2D3C999EEB470E5CFD9E523CCDD1BBD7E"
+  },
+  "structural_report": "evaluation/structural-results.json",
+  "configured_model_report": "evaluation/model-run/results.json",
+  "model_run_manifest": "evaluation/model-run/manifest.json",
+  "manual_language_review": "evaluation/model-run/language-review.json",
+  "human_review_summary": "evaluation/human-review/summary.json",
+  "human_review_document": "evaluation/human-review/confirmed-review.docx",
+  "human_evaluation": {
+    "status": "developer_self_review_complete_threshold_met",
+    "evidence_type": "developer_self_review",
+    "reviewer": "developer_self_review_01",
+    "reviewer_role": "developer",
+    "reviewed_at": "2026-07-28",
+    "independent_review_status": "pending",
+    "final_release_approved": false,
+    "case_count": 14,
+    "completed_case_count": 14,
+    "passed_case_count": 14,
+    "overall_case_average": 4.902,
+    "dimension_averages": {
+      "factual_accuracy": 5.0,
+      "contact_relevance": 5.0,
+      "company_product_fit": 4.929,
+      "channel_fit": 4.929,
+      "value_expression": 4.786,
+      "naturalness": 4.857,
+      "cta_fit": 4.857,
+      "editability": 4.857
+    },
+    "minimum_dimension_average": 4.0,
+    "serious_fabrication_count": 0,
+    "invalid_output_count": 0,
+    "hard_fail_count": 0
+  },
+  "boundaries": {
+    "automatic_sending": false,
+    "public_deployment": false,
+    "human_review_before_sending": true
+  }
+}

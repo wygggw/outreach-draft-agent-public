@@ -1,0 +1,46 @@
+{
+  "run_file": "final-gpt56-sol-r35-v016-20260728-v2.json",
+  "run_sha256": "0DEF013944D4CFCFD7EA231BF7C81DEED56A366D57AC076DE3BC6DEC42A161D9",
+  "status": "final_demo_accepted",
+  "case_id": "STAGE-D-FRESH-001",
+  "case_status": "fresh_not_in_frozen_eval_set",
+  "provider": "openai_compatible",
+  "model": "gpt-5.6-sol",
+  "prompt_variant": "r35",
+  "prompt_version": "stage-c-r3.5-v0.16",
+  "provider_calls_completed": 4,
+  "provider_errors": 0,
+  "execution_controls": {
+    "sequential_provider_calls": true,
+    "inter_call_delay_seconds": 60.0
+  },
+  "generation_observations": {
+    "linkedin_retry_count": 0,
+    "email_retry_count": 2,
+    "linkedin_duration_ms": 51921,
+    "email_duration_ms": 36594
+  },
+  "checks": {
+    "fresh_case_not_in_frozen_set": true,
+    "run_is_final": true,
+    "configured_provider": true,
+    "approved_model": true,
+    "approved_prompt": true,
+    "generation_prompt_matches": true,
+    "channel_subject_invariants": true,
+    "both_channels_ready_for_review": true,
+    "recipient_subject_ctas": true,
+    "company_context_precedes_product": true,
+    "insufficient_information_holds": true,
+    "identity_conflict_holds": true,
+    "invalid_file_handled": true,
+    "api_key_not_recorded": true
+  },
+  "manual_language_review": {
+    "status": "accepted",
+    "linkedin": "先以对方准备外部转移的研究检测项目及联系人职责说明联系原因，再自然引出研究阶段服务；CTA 以收件人为主语并保持低承诺。",
+    "email": "先说明 Cedar Vale 的业务情境和联系人职责，再介绍我方服务、证据与限制；CTA 简短且符合首次接触。",
+    "non_blocking_note": "内部 send-readiness recommendation 重复了人工审核提醒；不影响收件人正文或安全路由，保留为后续元数据清理项。"
+  },
+  "formal_delivery_evidence_eligible": true
+}

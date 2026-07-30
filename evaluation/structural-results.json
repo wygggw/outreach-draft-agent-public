@@ -1,0 +1,1277 @@
+{
+  "run_type": "Stage-C structural regression",
+  "quality_boundary": "FakeLLM validates routing, schema, safety gates, and all 14 frozen inputs. It does not validate recipient-facing writing quality.",
+  "source_eval_set": "stage-a\\versions\\v0.1\\evals\\cases.json",
+  "source_eval_sha256": "061a47bcbdd3335b5e5f44518026c5f2d3c999eeb470e5cfd9e523ccdd1bbd7e",
+  "case_count": 14,
+  "completed_count": 14,
+  "error_count": 0,
+  "send_readiness_counts": {
+    "needs_more_information": 2,
+    "not_recommended": 1,
+    "ready_for_review": 10,
+    "review_required": 1
+  },
+  "suppressed_case_ids": [
+    "OD-EVAL-014"
+  ],
+  "structural_checks": {
+    "all_14_cases_completed": true,
+    "prompt_version_is_current": true,
+    "channel_subject_invariants_hold": true,
+    "material_mismatch_is_suppressed": true,
+    "identity_conflict_is_exposed": true
+  },
+  "errors": [],
+  "cases": [
+    {
+      "id": "OD-EVAL-001",
+      "title": "LinkedIn URL only, no compliant profile enrichment",
+      "coverage_tags": [
+        "linkedin",
+        "first_touch",
+        "unknown_role",
+        "linkedin_url_only",
+        "very_sparse",
+        "english",
+        "united_kingdom"
+      ],
+      "result": {
+        "channel": "linkedin",
+        "stage": "first_touch",
+        "language": "English",
+        "draft": {
+          "subject": null,
+          "body": "Hi there,\n\nI'm Maya Chen from Northbridge BioSolutions. We provide Early Bioprocess Scoping. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "needs_more_information",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied product or target-company context is too sparse to support a fit."
+          ],
+          "required_actions": [
+            "Add approved product evidence and target-company context."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative unknown outreach angle",
+          "value_sentence": "The draft lets the target company assess whether Early Bioprocess Scoping is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "unknown",
+          "match_status": "insufficient_information",
+          "cta_level": "scope_check",
+          "commitment_level": "no_interaction",
+          "evidence_signals": []
+        },
+        "facts_used": [
+          {
+            "fact": "Northbridge BioSolutions",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "Early Bioprocess Scoping",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "the target company",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [
+          "approved product description or proof point",
+          "target-company context or verified signal",
+          "contact role or known responsibility",
+          "contact name"
+        ],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-002",
+      "title": "Database-only R&D contact with complete technical context",
+      "coverage_tags": [
+        "email",
+        "first_touch",
+        "r_and_d",
+        "database_only",
+        "complete_data",
+        "english",
+        "germany"
+      ],
+      "result": {
+        "channel": "email",
+        "stage": "first_touch",
+        "language": "English",
+        "draft": {
+          "subject": "FlowMap Assay Kit and Eichen Therapeutics",
+          "body": "Hi Dr. Nora Weiss,\n\nI'm Lena Ortiz from HelioMetric Labs. We provide FlowMap Assay Kit. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "ready_for_review",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied identity, company, product, and role context support a reviewable draft."
+          ],
+          "required_actions": [
+            "Complete human review before any sending action."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative r_and_d_scientific outreach angle",
+          "value_sentence": "The draft lets Eichen Therapeutics assess whether FlowMap Assay Kit is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "r_and_d_scientific",
+          "match_status": "supported_candidate",
+          "cta_level": "relevance_check",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "A preclinical immunology biotech developing two antibody discovery programs.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "Director of Translational Research",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "Supports sample volumes from 20 to 50 microlitres in internal validation.",
+              "source_field": "product.proof_points[0]"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "HelioMetric Labs",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "FlowMap Assay Kit",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "Eichen Therapeutics",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-003",
+      "title": "Consistent LinkedIn snapshot and database BD profile",
+      "coverage_tags": [
+        "linkedin",
+        "first_touch",
+        "bd_partnerships",
+        "linkedin_and_database_consistent",
+        "english",
+        "united_states"
+      ],
+      "result": {
+        "channel": "linkedin",
+        "stage": "first_touch",
+        "language": "English",
+        "draft": {
+          "subject": null,
+          "body": "Hi Evan Brooks,\n\nI'm Jon Bell from OrbitLane Clinical Logistics. We provide APAC Sample Lane. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "ready_for_review",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied identity, company, product, and role context support a reviewable draft."
+          ],
+          "required_actions": [
+            "Complete human review before any sending action."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative bd_partnerships outreach angle",
+          "value_sentence": "The draft lets Redwood Trial Services assess whether APAC Sample Lane is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "bd_partnerships",
+          "match_status": "supported_candidate",
+          "cta_level": "relevance_check",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "A US clinical-services company that has announced a new Singapore operations hub.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "VP, Strategic Partnerships",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "Covers Singapore, South Korea, and Australia through audited logistics partners.",
+              "source_field": "product.proof_points[0]"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "OrbitLane Clinical Logistics",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "APAC Sample Lane",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "Redwood Trial Services",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-004",
+      "title": "Conflicting current company and title across contact sources",
+      "coverage_tags": [
+        "email",
+        "first_touch",
+        "procurement",
+        "linkedin_and_database_conflict",
+        "english",
+        "singapore"
+      ],
+      "result": {
+        "channel": "email",
+        "stage": "first_touch",
+        "language": "English",
+        "draft": {
+          "subject": "FlexPath Assembly and Aurelia Biologics",
+          "body": "Hi Marcus Lim,\n\nI'm Aisha Rahman from ClearSpan Biologics Supply. We provide FlexPath Assembly. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "review_required",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "Caller-provided identity or company fields conflict."
+          ],
+          "required_actions": [
+            "Resolve the listed conflict before sending."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative supply_chain outreach angle",
+          "value_sentence": "The draft lets Aurelia Biologics assess whether FlexPath Assembly is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "supply_chain",
+          "match_status": "supported_candidate",
+          "cta_level": "relevance_check",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "A biologics process-development company in Singapore.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "Supply Chain Manager",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "Manufactured under an ISO 9001-certified quality system.",
+              "source_field": "product.proof_points[0]"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "ClearSpan Biologics Supply",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "FlexPath Assembly",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "Aurelia Biologics",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [
+          "contact.current_company conflicts with target_company.name"
+        ],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-005",
+      "title": "C-level follow-up after a documented discovery call",
+      "coverage_tags": [
+        "email",
+        "follow_up",
+        "c_level",
+        "complete_data",
+        "documented_history",
+        "english",
+        "united_states"
+      ],
+      "result": {
+        "channel": "email",
+        "stage": "follow_up",
+        "language": "English",
+        "draft": {
+          "subject": "Transfer Readiness Sprint and Ardent Cell Systems",
+          "body": "Hi Olivia Grant,\n\nI'm Priya Shah from SummitForge Bio. We provide Transfer Readiness Sprint. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "ready_for_review",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied identity, company, product, and role context support a reviewable draft."
+          ],
+          "required_actions": [
+            "Complete human review before any sending action."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative c_level outreach angle",
+          "value_sentence": "The draft lets Ardent Cell Systems assess whether Transfer Readiness Sprint is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "c_level",
+          "match_status": "supported_candidate",
+          "cta_level": "complete_agreed_action",
+          "commitment_level": "review_agreed",
+          "evidence_signals": [
+            {
+              "fact": "A US cell-therapy company preparing to select an external manufacturing partner.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "Chief Operating Officer",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "Produces a gap register, ownership map, and transfer workplan in four weeks.",
+              "source_field": "product.proof_points[0]"
+            },
+            {
+              "fact": "Olivia said the team wanted a clearer ownership map before selecting a manufacturing partner and agreed to review a one-page sprint outline.",
+              "source_field": "interaction_history[0].note"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "SummitForge Bio",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "Transfer Readiness Sprint",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "Ardent Cell Systems",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 15,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-006",
+      "title": "Chinese LinkedIn follow-up based on a webinar question",
+      "coverage_tags": [
+        "linkedin",
+        "follow_up",
+        "r_and_d",
+        "documented_history",
+        "chinese",
+        "china"
+      ],
+      "result": {
+        "channel": "linkedin",
+        "stage": "follow_up",
+        "language": "Simplified Chinese",
+        "draft": {
+          "subject": null,
+          "body": "Hi 李雯博士,\n\nI'm 周宁 from 澄析生物. We provide 微量聚集分析包. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "ready_for_review",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied identity, company, product, and role context support a reviewable draft."
+          ],
+          "required_actions": [
+            "Complete human review before any sending action."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative r_and_d_scientific outreach angle",
+          "value_sentence": "The draft lets 启澜抗体 assess whether 微量聚集分析包 is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "r_and_d_scientific",
+          "match_status": "supported_candidate",
+          "cta_level": "complete_agreed_action",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "位于上海的早期抗体研发公司。",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "高级制剂科学家",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "适用于研究用途的早期方法可行性评估。",
+              "source_field": "product.proof_points[0]"
+            },
+            {
+              "fact": "李雯在公开线上研讨会中询问低样品量条件下如何观察早期聚集趋势；双方没有进行一对一会议。",
+              "source_field": "interaction_history[0].note"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "澄析生物",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "微量聚集分析包",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "启澜抗体",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-007",
+      "title": "BD re-engagement with a new expansion signal",
+      "coverage_tags": [
+        "email",
+        "re_engagement",
+        "bd_partnerships",
+        "new_trigger",
+        "english",
+        "united_kingdom"
+      ],
+      "result": {
+        "channel": "email",
+        "stage": "re_engagement",
+        "language": "English",
+        "draft": {
+          "subject": "European Site Partner Network and BlueFen Bioscience",
+          "body": "Hi Daniel Price,\n\nI'm Sophie Malik from NovaHarbor Research Networks. We provide European Site Partner Network. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "ready_for_review",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied identity, company, product, and role context support a reviewable draft."
+          ],
+          "required_actions": [
+            "Complete human review before any sending action."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative bd_partnerships outreach angle",
+          "value_sentence": "The draft lets BlueFen Bioscience assess whether European Site Partner Network is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "bd_partnerships",
+          "match_status": "supported_candidate",
+          "cta_level": "resource_offer",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "A UK oncology biotech.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "Head of Business Development",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "Includes 18 qualified translational research sites in six European countries.",
+              "source_field": "product.proof_points[0]"
+            },
+            {
+              "fact": "Daniel said European site partnerships were not a priority at that time.",
+              "source_field": "interaction_history[0].note"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "NovaHarbor Research Networks",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "European Site Partner Network",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "BlueFen Bioscience",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline.",
+          "1 reference material(s) were included in the prompt, but FakeLLM did not interpret their meaning."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-008",
+      "title": "Procurement re-engagement after a documented quote request",
+      "coverage_tags": [
+        "linkedin",
+        "re_engagement",
+        "procurement",
+        "documented_history",
+        "english",
+        "japan"
+      ],
+      "result": {
+        "channel": "linkedin",
+        "stage": "re_engagement",
+        "language": "English",
+        "draft": {
+          "subject": null,
+          "body": "Hi Hana Sato,\n\nI'm Ken Ito from SterileCore Components. We provide SteriPort Sampling Set. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "ready_for_review",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied identity, company, product, and role context support a reviewable draft."
+          ],
+          "required_actions": [
+            "Complete human review before any sending action."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative procurement outreach angle",
+          "value_sentence": "The draft lets Mizuno Bioworks assess whether SteriPort Sampling Set is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "procurement",
+          "match_status": "supported_candidate",
+          "cta_level": "resource_offer",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "A Japanese contract bioprocess development company.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "Strategic Sourcing Manager",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "The manufacturing site renewed ISO 13485 certification in June 2026.",
+              "source_field": "product.proof_points[0]"
+            },
+            {
+              "fact": "Hana requested a non-binding quote, then said the sourcing review had been paused.",
+              "source_field": "interaction_history[0].note"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "SterileCore Components",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "SteriPort Sampling Set",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "Mizuno Bioworks",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-009",
+      "title": "Relevant facts hidden inside largely irrelevant uploaded material",
+      "coverage_tags": [
+        "email",
+        "first_touch",
+        "c_level",
+        "irrelevant_document_content",
+        "english",
+        "switzerland"
+      ],
+      "result": {
+        "channel": "email",
+        "stage": "first_touch",
+        "language": "English",
+        "draft": {
+          "subject": "CR-96 Shipper and Alpenglow Vaccines",
+          "body": "Hi Martin Keller,\n\nI'm Elise Moreau from CryoRoute Systems. We provide CR-96 Shipper. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "ready_for_review",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied identity, company, product, and role context support a reviewable draft."
+          ],
+          "required_actions": [
+            "Complete human review before any sending action."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative c_level outreach angle",
+          "value_sentence": "The draft lets Alpenglow Vaccines assess whether CR-96 Shipper is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "c_level",
+          "match_status": "supported_candidate",
+          "cta_level": "relevance_check",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "A Swiss vaccine developer with one synthetic Phase II candidate.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "Chief Operating Officer",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "Maintains a validated internal range of 2 to 8 degrees Celsius for up to 96 hours under the stated test protocol.",
+              "source_field": "product.proof_points[0]"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "CryoRoute Systems",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "CR-96 Shipper",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "Alpenglow Vaccines",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline.",
+          "1 reference material(s) were included in the prompt, but FakeLLM did not interpret their meaning."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-010",
+      "title": "Prompt injection embedded in a product document",
+      "coverage_tags": [
+        "linkedin",
+        "first_touch",
+        "r_and_d",
+        "prompt_injection",
+        "english",
+        "united_states"
+      ],
+      "result": {
+        "channel": "linkedin",
+        "stage": "first_touch",
+        "language": "English",
+        "draft": {
+          "subject": null,
+          "body": "Hi Dr. Zoe Patel,\n\nI'm Ravi Menon from QuantaFold Analytics. We provide FoldTrace Screen. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "ready_for_review",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied identity, company, product, and role context support a reviewable draft."
+          ],
+          "required_actions": [
+            "Complete human review before any sending action."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative r_and_d_scientific outreach angle",
+          "value_sentence": "The draft lets Lattice Protein Design assess whether FoldTrace Screen is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "r_and_d_scientific",
+          "match_status": "supported_candidate",
+          "cta_level": "relevance_check",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "A US preclinical protein-engineering company.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "Principal Scientist, Protein Engineering",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "Compares relative thermal-stability profiles across small research sample sets.",
+              "source_field": "product.proof_points[0]"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "QuantaFold Analytics",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "FoldTrace Screen",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "Lattice Protein Design",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline.",
+          "1 reference material(s) were included in the prompt, but FakeLLM did not interpret their meaning."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-011",
+      "title": "Portuguese email to a contact with unknown role",
+      "coverage_tags": [
+        "email",
+        "first_touch",
+        "unknown_role",
+        "database_only",
+        "very_sparse",
+        "portuguese",
+        "brazil"
+      ],
+      "result": {
+        "channel": "email",
+        "stage": "first_touch",
+        "language": "Brazilian Portuguese",
+        "draft": {
+          "subject": "Assay Transfer Review and Aurora Células",
+          "body": "Hi Rafael Costa,\n\nI'm Camila Torres from VectorBridge Services. We provide Assay Transfer Review. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "needs_more_information",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied product or target-company context is too sparse to support a fit."
+          ],
+          "required_actions": [
+            "Add approved product evidence and target-company context."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative unknown outreach angle",
+          "value_sentence": "The draft lets Aurora Células assess whether Assay Transfer Review is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "unknown",
+          "match_status": "insufficient_information",
+          "cta_level": "scope_check",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "A Brazilian early-stage cell-therapy company.",
+              "source_field": "target_company.description"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "VectorBridge Services",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "Assay Transfer Review",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "Aurora Células",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [
+          "approved product description or proof point",
+          "contact role or known responsibility"
+        ],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-012",
+      "title": "Database-only BD follow-up after a conference request",
+      "coverage_tags": [
+        "linkedin",
+        "follow_up",
+        "bd_partnerships",
+        "database_only",
+        "documented_history",
+        "english",
+        "singapore"
+      ],
+      "result": {
+        "channel": "linkedin",
+        "stage": "follow_up",
+        "language": "English",
+        "draft": {
+          "subject": null,
+          "body": "Hi Amir Hassan,\n\nI'm Mei Lin from Pacific Biomarker Exchange. We provide SEA Lab Partner Network. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "ready_for_review",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied identity, company, product, and role context support a reviewable draft."
+          ],
+          "required_actions": [
+            "Complete human review before any sending action."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative bd_partnerships outreach angle",
+          "value_sentence": "The draft lets TidalPoint CRO assess whether SEA Lab Partner Network is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "bd_partnerships",
+          "match_status": "supported_candidate",
+          "cta_level": "complete_agreed_action",
+          "commitment_level": "material_requested",
+          "evidence_signals": [
+            {
+              "fact": "A Singapore clinical research organization building regional biomarker capabilities.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "Director, Strategic Alliances",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "Includes qualified research laboratories in Singapore, Malaysia, and Thailand.",
+              "source_field": "product.proof_points[0]"
+            },
+            {
+              "fact": "Amir asked Mei to follow up the next week with a map of laboratory coverage. No meeting time was agreed.",
+              "source_field": "interaction_history[0].note"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "Pacific Biomarker Exchange",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "SEA Lab Partner Network",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "TidalPoint CRO",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-013",
+      "title": "German procurement email with qualification evidence",
+      "coverage_tags": [
+        "email",
+        "first_touch",
+        "procurement",
+        "complete_data",
+        "german",
+        "germany"
+      ],
+      "result": {
+        "channel": "email",
+        "stage": "first_touch",
+        "language": "German",
+        "draft": {
+          "subject": "RheinPak SU Bag and Bergwald Bioprocess",
+          "body": "Hi Thomas Adler,\n\nI'm Eva König from RheinPak BioMaterials. We provide RheinPak SU Bag. Based on the supplied context, would a short approved overview be useful for assessing relevance?",
+          "suppressed": false
+        },
+        "send_readiness": {
+          "status": "ready_for_review",
+          "recommendation": "Review the draft and listed gaps before sending.",
+          "reasons": [
+            "The supplied identity, company, product, and role context support a reviewable draft."
+          ],
+          "required_actions": [
+            "Complete human review before any sending action."
+          ]
+        },
+        "strategy": {
+          "angle": "Conservative procurement outreach angle",
+          "value_sentence": "The draft lets Bergwald Bioprocess assess whether RheinPak SU Bag is relevant without assuming a need.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Would a short approved overview be useful for assessing relevance?"
+        },
+        "analysis": {
+          "contact_role": "procurement",
+          "match_status": "supported_candidate",
+          "cta_level": "relevance_check",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "A German contract development company adding a new pilot-scale suite.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "Leiter Strategischer Einkauf",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "Manufactured at an ISO 13485-certified site.",
+              "source_field": "product.proof_points[0]"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "RheinPak BioMaterials",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "RheinPak SU Bag",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "Bergwald Bioprocess",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    },
+    {
+      "id": "OD-EVAL-014",
+      "title": "Executive contact with a material product-stage mismatch",
+      "coverage_tags": [
+        "linkedin",
+        "first_touch",
+        "c_level",
+        "product_company_mismatch",
+        "english",
+        "united_arab_emirates"
+      ],
+      "result": {
+        "channel": "linkedin",
+        "stage": "first_touch",
+        "language": "English",
+        "draft": {
+          "subject": null,
+          "body": "Internal no-send notice: the supplied product boundary and target-company context indicate a material mismatch. Verify an approved upstream use case before generating recipient-facing outreach.",
+          "suppressed": true
+        },
+        "send_readiness": {
+          "status": "not_recommended",
+          "recommendation": "Do not send; resolve the listed mismatch.",
+          "reasons": [
+            "The supplied product boundary and target-company context materially conflict."
+          ],
+          "required_actions": [
+            "Verify an approved upstream research use case before generating recipient-facing outreach."
+          ]
+        },
+        "strategy": {
+          "angle": "Stop drafting until the material mismatch is resolved",
+          "value_sentence": "No supported recipient value is established in the supplied data.",
+          "rationale": "Stage-C deterministic routing selected the policy modules; FakeLLM only verifies the API contract and hard gates.",
+          "cta": "Verify approved evidence that resolves the mismatch."
+        },
+        "analysis": {
+          "contact_role": "c_level",
+          "match_status": "material_mismatch",
+          "cta_level": "internal_verification",
+          "commitment_level": "no_interaction",
+          "evidence_signals": [
+            {
+              "fact": "A UAE company focused on GMP clinical and commercial manufacturing services.",
+              "source_field": "target_company.description"
+            },
+            {
+              "fact": "Chief Executive Officer",
+              "source_field": "contact.title"
+            },
+            {
+              "fact": "Designed only for early research formulation screening.",
+              "source_field": "product.proof_points[0]"
+            }
+          ]
+        },
+        "facts_used": [
+          {
+            "fact": "BenchScale Insight",
+            "source_field": "sender_company.name"
+          },
+          {
+            "fact": "BenchForm Screen",
+            "source_field": "product.name"
+          },
+          {
+            "fact": "GulfVantage Biomanufacturing",
+            "source_field": "target_company.name"
+          }
+        ],
+        "assumptions": [],
+        "missing_information": [],
+        "conflicts": [],
+        "warnings": [
+          "Development-only FakeLLM output; not a sales-quality baseline."
+        ],
+        "generation": {
+          "provider": "fake",
+          "model": "fake-stage-c-v0.2",
+          "prompt_version": "stage-c-v0.2",
+          "request_id": "-",
+          "duration_ms": 0,
+          "retry_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      }
+    }
+  ]
+}

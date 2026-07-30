@@ -1,0 +1,32 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+**/.venv/
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/node_modules/
+**/.coverage
+**/htmlcov/
+
+# Local uploads and generated artifacts
+**/uploads/
+**/tmp/
+**/logs/
+output/
+.playwright-cli/
+.codex-docx-qa/
+evaluation/runs/
+*.xlsx.inspect.ndjson
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*

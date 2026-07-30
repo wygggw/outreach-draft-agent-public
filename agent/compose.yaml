@@ -1,0 +1,51 @@
+services:
+  outreach-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: outreach-draft-agent:final-r35-v016
+    environment:
+      APP_ENV: production
+      APP_API_KEY: ${APP_API_KEY:?Set APP_API_KEY to a random value of at least 24 characters}
+      APP_LOG_LEVEL: INFO
+      APP_ENABLE_DEMO: "false"
+      APP_ENABLE_DOCS: "false"
+      APP_ENABLE_METRICS: "true"
+      APP_ENABLE_PORTAL: "true"
+      OUTREACH_PROMPT_VARIANT: r35
+      LLM_PROVIDER: openai_compatible
+      LLM_MODEL: ${LLM_MODEL:?Set LLM_MODEL}
+      LLM_BASE_URL: ${LLM_BASE_URL:?Set LLM_BASE_URL}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      LLM_RETRY_BACKOFF_BASE_SECONDS: ${LLM_RETRY_BACKOFF_BASE_SECONDS:-0.5}
+      LLM_RETRY_BACKOFF_MAX_SECONDS: ${LLM_RETRY_BACKOFF_MAX_SECONDS:-8}
+      LLM_JSON_MODE: ${LLM_JSON_MODE:-true}
+      LLM_JSON_SCHEMA_MODE: ${LLM_JSON_SCHEMA_MODE:-false}
+      LLM_EMBED_SCHEMA_IN_PROMPT: ${LLM_EMBED_SCHEMA_IN_PROMPT:-true}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-}
+      LLM_TEMPERATURE: ${LLM_TEMPERATURE:-}
+      LLM_STORE: ${LLM_STORE:-false}
+      # Keep candidate inference identical to the recorded R3.5 model run.
+      LLM_REASONING_EFFORT: medium
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid,nodev
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).read()
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s

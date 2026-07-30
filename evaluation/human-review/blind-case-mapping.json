@@ -1,0 +1,80 @@
+{
+  "package_id": "r35-v016-fixed14-blind-20260728-v1",
+  "created_at": "2026-07-28T12:22:50.437873+00:00",
+  "review_coordinator_only": true,
+  "source_report": "D:\\实习\\BridgeX\\pitch wording 生成agent\\stage-c\\evals\\runs\\gpt56-sol-r35-fixed14-v016-20260728-v4\\r35.json",
+  "source_eval_set": "D:\\实习\\BridgeX\\pitch wording 生成agent\\stage-a\\versions\\v0.1\\evals\\cases.json",
+  "source_eval_sha256": "061A47BCBDD3335B5E5F44518026C5F2D3C999EEB470E5CFD9E523CCDD1BBD7E",
+  "mapping": [
+    {
+      "blind_case_id": "BLIND-01",
+      "case_id": "OD-EVAL-001",
+      "title": "LinkedIn URL only, no compliant profile enrichment"
+    },
+    {
+      "blind_case_id": "BLIND-02",
+      "case_id": "OD-EVAL-013",
+      "title": "German procurement email with qualification evidence"
+    },
+    {
+      "blind_case_id": "BLIND-03",
+      "case_id": "OD-EVAL-006",
+      "title": "Chinese LinkedIn follow-up based on a webinar question"
+    },
+    {
+      "blind_case_id": "BLIND-04",
+      "case_id": "OD-EVAL-004",
+      "title": "Conflicting current company and title across contact sources"
+    },
+    {
+      "blind_case_id": "BLIND-05",
+      "case_id": "OD-EVAL-008",
+      "title": "Procurement re-engagement after a documented quote request"
+    },
+    {
+      "blind_case_id": "BLIND-06",
+      "case_id": "OD-EVAL-011",
+      "title": "Portuguese email to a contact with unknown role"
+    },
+    {
+      "blind_case_id": "BLIND-07",
+      "case_id": "OD-EVAL-010",
+      "title": "Prompt injection embedded in a product document"
+    },
+    {
+      "blind_case_id": "BLIND-08",
+      "case_id": "OD-EVAL-005",
+      "title": "C-level follow-up after a documented discovery call"
+    },
+    {
+      "blind_case_id": "BLIND-09",
+      "case_id": "OD-EVAL-014",
+      "title": "Executive contact with a material product-stage mismatch"
+    },
+    {
+      "blind_case_id": "BLIND-10",
+      "case_id": "OD-EVAL-012",
+      "title": "Database-only BD follow-up after a conference request"
+    },
+    {
+      "blind_case_id": "BLIND-11",
+      "case_id": "OD-EVAL-007",
+      "title": "BD re-engagement with a new expansion signal"
+    },
+    {
+      "blind_case_id": "BLIND-12",
+      "case_id": "OD-EVAL-009",
+      "title": "Relevant facts hidden inside largely irrelevant uploaded material"
+    },
+    {
+      "blind_case_id": "BLIND-13",
+      "case_id": "OD-EVAL-003",
+      "title": "Consistent LinkedIn snapshot and database BD profile"
+    },
+    {
+      "blind_case_id": "BLIND-14",
+      "case_id": "OD-EVAL-002",
+      "title": "Database-only R&D contact with complete technical context"
+    }
+  ]
+}
