@@ -1,4 +1,4 @@
-"""Generic adapter for OpenAI-compatible chat-completions APIs."""
+"""Generic adapter for OpenAI-compatible Chat Completions and Responses APIs."""
 
 import asyncio
 import json
@@ -8,7 +8,7 @@ from dataclasses import replace
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from time import monotonic
-from typing import Any, cast
+from typing import Any, Literal, cast
 from urllib.parse import urlsplit
 
 import httpx
@@ -29,11 +29,12 @@ OUTPUT_TOKEN_LIMIT_NOT_ENFORCED_WARNING = (
 
 
 class OpenAICompatibleLLM:
-    """Call a configurable OpenAI-compatible ``/chat/completions`` endpoint.
+    """Call a configurable OpenAI-compatible text-generation endpoint.
 
     The adapter intentionally uses plain HTTP rather than a provider SDK so the
     service is not tied to one vendor. Hosted services commonly require an API
-    key; local compatible servers may leave it unset.
+    key; local compatible servers may leave it unset. Both synchronous Chat
+    Completions and streaming Responses transports are supported.
     """
 
     provider = "openai_compatible"
@@ -53,6 +54,7 @@ class OpenAICompatibleLLM:
         base_url: str,
         model: str,
         api_key: str | None = None,
+        api_mode: Literal["chat_completions", "responses_stream"] = "chat_completions",
         timeout_seconds: float = 30.0,
         max_retries: int = 2,
         retry_backoff_base_seconds: float = 0.5,
@@ -66,7 +68,8 @@ class OpenAICompatibleLLM:
         reasoning_effort: str | None = None,
         client: httpx.AsyncClient | None = None,
     ) -> None:
-        self.endpoint = self._build_endpoint(base_url)
+        self.api_mode = api_mode
+        self.endpoint = self._build_endpoint(base_url, api_mode)
         self.model = model
         self.api_key = api_key
         self.timeout_seconds = timeout_seconds
@@ -94,46 +97,29 @@ class OpenAICompatibleLLM:
                 "Return one valid JSON object matching this JSON Schema exactly:\n"
                 f"{schema_json}"
             )
-        body: dict[str, Any] = {
-            "model": self.model,
-            "messages": [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": request.user_prompt},
-            ],
-        }
-        if self.json_mode:
-            body["response_format"] = (
-                {
-                    "type": "json_schema",
-                    "json_schema": {
-                        "name": "outreach_response",
-                        "strict": True,
-                        "schema": dict(request.response_schema),
-                    },
-                }
-                if self.json_schema_mode
-                else {"type": "json_object"}
-            )
-        if self.temperature is not None:
-            body["temperature"] = self.temperature
-        if self.store is not None:
-            body["store"] = self.store
-        if self.reasoning_effort is not None:
-            body["reasoning_effort"] = self.reasoning_effort
         token_limit = self._effective_output_token_limit(request)
-        if token_limit is not None:
-            # OpenAI-style reasoning models count hidden reasoning plus visible
-            # output against ``max_completion_tokens``. Many compatible gateways
-            # silently ignore the legacy ``max_tokens`` field for these models.
-            token_limit_field = (
-                "max_completion_tokens"
-                if self.reasoning_effort is not None
-                else "max_tokens"
+        body = (
+            self._responses_request_body(
+                system_prompt=system_prompt,
+                user_prompt=request.user_prompt,
+                response_schema=request.response_schema,
+                token_limit=token_limit,
             )
-            body[token_limit_field] = token_limit
+            if self.api_mode == "responses_stream"
+            else self._chat_completions_request_body(
+                system_prompt=system_prompt,
+                user_prompt=request.user_prompt,
+                response_schema=request.response_schema,
+                token_limit=token_limit,
+            )
+        )
 
         headers = {
-            "Accept": "application/json",
+            "Accept": (
+                "text/event-stream"
+                if self.api_mode == "responses_stream"
+                else "application/json"
+            ),
             "Content-Type": "application/json",
         }
         if self.api_key:
@@ -141,12 +127,18 @@ class OpenAICompatibleLLM:
 
         response, retry_count = await self._post_with_retries(body, headers)
         try:
-            output = self._parse_response(response, request)
+            output = self._parse_provider_response(response, request)
         except InvalidLLMOutputError as error:
             error.retry_count = retry_count
             raise
-        input_tokens = self._usage_token(response, "prompt_tokens")
-        output_tokens = self._usage_token(response, "completion_tokens")
+        input_tokens = self._usage_token(
+            response,
+            "input_tokens" if self.api_mode == "responses_stream" else "prompt_tokens",
+        )
+        output_tokens = self._usage_token(
+            response,
+            "output_tokens" if self.api_mode == "responses_stream" else "completion_tokens",
+        )
         warnings = output.warnings
         if (
             token_limit is not None
@@ -165,6 +157,97 @@ class OpenAICompatibleLLM:
             output_tokens=output_tokens,
             warnings=warnings,
         )
+
+    def _chat_completions_request_body(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        response_schema: Mapping[str, Any],
+        token_limit: int | None,
+    ) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+        }
+        if self.json_mode:
+            body["response_format"] = (
+                {
+                    "type": "json_schema",
+                    "json_schema": {
+                        "name": "outreach_response",
+                        "strict": True,
+                        "schema": dict(response_schema),
+                    },
+                }
+                if self.json_schema_mode
+                else {"type": "json_object"}
+            )
+        if self.temperature is not None:
+            body["temperature"] = self.temperature
+        if self.store is not None:
+            body["store"] = self.store
+        if self.reasoning_effort is not None:
+            body["reasoning_effort"] = self.reasoning_effort
+        if token_limit is not None:
+            # OpenAI-style reasoning models count hidden reasoning plus visible
+            # output against ``max_completion_tokens``. Many compatible gateways
+            # silently ignore the legacy ``max_tokens`` field for these models.
+            token_limit_field = (
+                "max_completion_tokens"
+                if self.reasoning_effort is not None
+                else "max_tokens"
+            )
+            body[token_limit_field] = token_limit
+        return body
+
+    def _responses_request_body(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        response_schema: Mapping[str, Any],
+        token_limit: int | None,
+    ) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "model": self.model,
+            "input": [
+                {
+                    "role": "system",
+                    "content": [{"type": "input_text", "text": system_prompt}],
+                },
+                {
+                    "role": "user",
+                    "content": [{"type": "input_text", "text": user_prompt}],
+                },
+            ],
+            # The BridgeX Codex channel requires the Responses endpoint to stream.
+            "stream": True,
+        }
+        if self.json_mode:
+            text_format: dict[str, Any] = (
+                {
+                    "type": "json_schema",
+                    "name": "outreach_response",
+                    "strict": True,
+                    "schema": dict(response_schema),
+                }
+                if self.json_schema_mode
+                else {"type": "json_object"}
+            )
+            body["text"] = {"format": text_format}
+        if self.temperature is not None:
+            body["temperature"] = self.temperature
+        if self.store is not None:
+            body["store"] = self.store
+        if self.reasoning_effort is not None:
+            body["reasoning"] = {"effort": self.reasoning_effort}
+        if token_limit is not None:
+            body["max_output_tokens"] = token_limit
+        return body
 
     def _effective_output_token_limit(self, request: LLMRequest) -> int | None:
         request_token_limit: int | None = None
@@ -239,6 +322,27 @@ class OpenAICompatibleLLM:
                     ),
                     retry_count=attempt,
                     diagnostics=diagnostics,
+                )
+            stream_diagnostics = (
+                self._responses_stream_error_diagnostics(response)
+                if self.api_mode == "responses_stream"
+                else None
+            )
+            if stream_diagnostics is not None:
+                category = str(stream_diagnostics["category"])
+                retryable_stream_error = category in {
+                    "provider_unavailable",
+                    "rate_or_quota_limited",
+                    "request_rate_limited",
+                    "token_rate_limited",
+                }
+                if retryable_stream_error and attempt < self.max_retries:
+                    await self._wait_before_retry(response, attempt, deadline)
+                    continue
+                raise LLMProviderError(
+                    f"compatible provider stream failed ({category})",
+                    retry_count=attempt,
+                    diagnostics=stream_diagnostics,
                 )
             return response, attempt
 
@@ -363,6 +467,51 @@ class OpenAICompatibleLLM:
             diagnostics["rate_limit_headers"] = rate_limit_headers
         return diagnostics
 
+    @classmethod
+    def _responses_stream_error_diagnostics(
+        cls,
+        response: httpx.Response,
+    ) -> dict[str, object] | None:
+        """Extract a privacy-safe error from a successful HTTP SSE envelope."""
+
+        for event in cls._responses_stream_events(response, strict=False):
+            event_type = event.get("type")
+            error_value = event.get("error")
+            if event_type == "response.failed":
+                response_value = event.get("response")
+                if isinstance(response_value, dict):
+                    error_value = response_value.get("error")
+            if event_type not in {"error", "response.failed"} or not isinstance(
+                error_value,
+                dict,
+            ):
+                continue
+
+            error_type = cls._safe_error_identifier(error_value.get("type"))
+            error_code = cls._safe_error_identifier(error_value.get("code"))
+            error_message_value = error_value.get("message")
+            error_message = (
+                error_message_value if isinstance(error_message_value, str) else None
+            )
+            diagnostics: dict[str, object] = {
+                "http_status": response.status_code,
+                "category": cls._provider_error_category(
+                    response.status_code,
+                    error_type,
+                    error_code,
+                ),
+            }
+            if error_type is not None:
+                diagnostics["provider_error_type"] = error_type
+            if error_code is not None:
+                diagnostics["provider_error_code"] = error_code
+            if (scope := cls._rate_limit_scope(error_message)) is not None:
+                diagnostics["rate_limit_scope"] = scope
+            if (retry_hint := cls._retry_hint_seconds(error_message)) is not None:
+                diagnostics["retry_after_hint_seconds"] = retry_hint
+            return diagnostics
+        return None
+
     @staticmethod
     def _safe_error_identifier(value: object) -> str | None:
         if not isinstance(value, str):
@@ -400,12 +549,26 @@ class OpenAICompatibleLLM:
             )
         ):
             return "quota_exhausted"
+        if any(
+            marker in identifiers
+            for marker in (
+                "server_is_overloaded",
+                "service_unavailable",
+                "server_error",
+                "overloaded",
+            )
+        ):
+            return "provider_unavailable"
         if status_code == 429:
             if any(marker in identifiers for marker in ("token", "tpm")):
                 return "token_rate_limited"
             if any(marker in identifiers for marker in ("request", "rpm", "rate_limit")):
                 return "request_rate_limited"
             return "rate_or_quota_limited"
+        if "rate_limit" in identifiers:
+            if any(marker in identifiers for marker in ("token", "tpm")):
+                return "token_rate_limited"
+            return "request_rate_limited"
         if status_code in {401, 403}:
             return "authentication_or_permission"
         if status_code >= 500:
@@ -458,7 +621,16 @@ class OpenAICompatibleLLM:
             value *= 3_600
         return round(max(value, 0.0), 3)
 
-    def _parse_response(
+    def _parse_provider_response(
+        self,
+        response: httpx.Response,
+        request: LLMRequest,
+    ) -> LLMOutput:
+        if self.api_mode == "responses_stream":
+            return self._parse_responses_stream_response(response, request)
+        return self._parse_chat_completions_response(response, request)
+
+    def _parse_chat_completions_response(
         self,
         response: httpx.Response,
         request: LLMRequest,
@@ -478,7 +650,43 @@ class OpenAICompatibleLLM:
         content = message.get("content")
         if not isinstance(content, str):
             raise InvalidLLMOutputError("provider message content is not text")
+        return self._parse_output_content(content, request)
 
+    def _parse_responses_stream_response(
+        self,
+        response: httpx.Response,
+        request: LLMRequest,
+    ) -> LLMOutput:
+        events = self._responses_stream_events(response, strict=True)
+        completed_response: Mapping[str, object] | None = None
+        deltas: list[str] = []
+        for event in events:
+            event_type = event.get("type")
+            if event_type == "response.output_text.delta":
+                delta = event.get("delta")
+                if isinstance(delta, str):
+                    deltas.append(delta)
+            elif event_type == "response.completed":
+                response_value = event.get("response")
+                if isinstance(response_value, dict):
+                    completed_response = response_value
+
+        content = (
+            self._responses_output_text(completed_response)
+            if completed_response is not None
+            else None
+        )
+        if content is None and deltas:
+            content = "".join(deltas)
+        if content is None:
+            raise InvalidLLMOutputError("provider response stream has no output text")
+        return self._parse_output_content(content, request)
+
+    def _parse_output_content(
+        self,
+        content: str,
+        request: LLMRequest,
+    ) -> LLMOutput:
         try:
             output_value = cast(object, json.loads(content))
         except json.JSONDecodeError as error:
@@ -539,13 +747,24 @@ class OpenAICompatibleLLM:
             model=self.model,
         )
 
-    @classmethod
-    def _usage_token(cls, response: httpx.Response, field: str) -> int | None:
-        try:
-            envelope = cls._expect_mapping(cast(object, response.json()), "provider response")
-        except (ValueError, InvalidLLMOutputError):
-            return None
-        usage_value = envelope.get("usage")
+    def _usage_token(self, response: httpx.Response, field: str) -> int | None:
+        usage_value: object = None
+        if self.api_mode == "responses_stream":
+            for event in self._responses_stream_events(response, strict=False):
+                if event.get("type") != "response.completed":
+                    continue
+                response_value = event.get("response")
+                if isinstance(response_value, dict):
+                    usage_value = response_value.get("usage")
+        else:
+            try:
+                envelope = self._expect_mapping(
+                    cast(object, response.json()),
+                    "provider response",
+                )
+            except (ValueError, InvalidLLMOutputError):
+                return None
+            usage_value = envelope.get("usage")
         if not isinstance(usage_value, dict):
             return None
         value = usage_value.get(field)
@@ -554,16 +773,85 @@ class OpenAICompatibleLLM:
         return None
 
     @staticmethod
-    def _build_endpoint(base_url: str) -> str:
+    def _responses_output_text(
+        completed_response: Mapping[str, object],
+    ) -> str | None:
+        output_value = completed_response.get("output")
+        if not isinstance(output_value, list):
+            return None
+        texts: list[str] = []
+        for output_item in output_value:
+            if not isinstance(output_item, dict):
+                continue
+            content_value = output_item.get("content")
+            if not isinstance(content_value, list):
+                continue
+            for content_item in content_value:
+                if not isinstance(content_item, dict):
+                    continue
+                if content_item.get("type") != "output_text":
+                    continue
+                text_value = content_item.get("text")
+                if isinstance(text_value, str):
+                    texts.append(text_value)
+        return "".join(texts) if texts else None
+
+    @classmethod
+    def _responses_stream_events(
+        cls,
+        response: httpx.Response,
+        *,
+        strict: bool,
+    ) -> tuple[Mapping[str, object], ...]:
+        events: list[Mapping[str, object]] = []
+        for line in response.text.splitlines():
+            if not line.startswith("data:"):
+                continue
+            raw_event = line[5:].strip()
+            if not raw_event or raw_event == "[DONE]":
+                continue
+            try:
+                event_value = cast(object, json.loads(raw_event))
+            except json.JSONDecodeError as error:
+                if strict:
+                    raise InvalidLLMOutputError(
+                        "provider response stream contains invalid JSON"
+                    ) from error
+                continue
+            if not isinstance(event_value, dict):
+                if strict:
+                    raise InvalidLLMOutputError(
+                        "provider response stream event must be an object"
+                    )
+                continue
+            events.append(event_value)
+        if strict and not events:
+            raise InvalidLLMOutputError("provider response stream has no events")
+        return tuple(events)
+
+    @staticmethod
+    def _build_endpoint(
+        base_url: str,
+        api_mode: Literal["chat_completions", "responses_stream"] = "chat_completions",
+    ) -> str:
         normalized = base_url.strip().rstrip("/")
         parsed = urlsplit(normalized)
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
             raise ValueError("LLM_BASE_URL must be a valid http(s) URL")
         if parsed.query or parsed.fragment:
             raise ValueError("LLM_BASE_URL must not contain a query or fragment")
-        if normalized.endswith("/chat/completions"):
+        endpoint_suffix = (
+            "/responses"
+            if api_mode == "responses_stream"
+            else "/chat/completions"
+        )
+        if normalized.endswith(endpoint_suffix):
             return normalized
-        return f"{normalized}/chat/completions"
+        for known_suffix in ("/chat/completions", "/responses"):
+            if normalized.endswith(known_suffix):
+                normalized = normalized[: -len(known_suffix)]
+                break
+        return f"{normalized}{endpoint_suffix}"
 
     @staticmethod
     def _expect_mapping(value: object, field: str) -> Mapping[str, object]:

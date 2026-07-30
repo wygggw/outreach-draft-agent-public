@@ -64,6 +64,40 @@ def compatible_envelope() -> dict[str, Any]:
     }
 
 
+def responses_stream(content: dict[str, Any] | None = None) -> str:
+    output_text = json.dumps(
+        content or json.loads(compatible_envelope()["choices"][0]["message"]["content"])
+    )
+    events = [
+        {"type": "response.created", "response": {"status": "in_progress"}},
+        {"type": "response.output_text.delta", "delta": output_text[:20]},
+        {"type": "response.output_text.delta", "delta": output_text[20:]},
+        {
+            "type": "response.completed",
+            "response": {
+                "status": "completed",
+                "output": [
+                    {
+                        "type": "message",
+                        "role": "assistant",
+                        "content": [
+                            {
+                                "type": "output_text",
+                                "text": output_text,
+                                "annotations": [],
+                            }
+                        ],
+                    }
+                ],
+                "usage": {"input_tokens": 234, "output_tokens": 67},
+            },
+        },
+    ]
+    return "\n\n".join(
+        [*(f"data: {json.dumps(event)}" for event in events), "data: [DONE]"]
+    )
+
+
 @pytest.mark.asyncio
 async def test_calls_chat_completions_and_parses_output() -> None:
     captured: dict[str, object] = {}
@@ -96,6 +130,114 @@ async def test_calls_chat_completions_and_parses_output() -> None:
     assert output.model == "example-model"
     assert output.input_tokens == 123
     assert output.output_tokens == 45
+
+
+@pytest.mark.asyncio
+async def test_calls_streaming_responses_endpoint_and_parses_output() -> None:
+    captured: dict[str, object] = {}
+
+    async def handler(http_request: httpx.Request) -> httpx.Response:
+        captured["url"] = str(http_request.url)
+        captured["authorization"] = http_request.headers.get("Authorization")
+        captured["accept"] = http_request.headers.get("Accept")
+        captured["body"] = json.loads(http_request.content)
+        return httpx.Response(
+            200,
+            text=responses_stream(),
+            headers={"Content-Type": "text/event-stream"},
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        adapter = OpenAICompatibleLLM(
+            base_url="https://provider.example/v1/chat/completions",
+            model="responses-model",
+            api_key="secret-value",
+            api_mode="responses_stream",
+            json_schema_mode=True,
+            max_output_tokens=800,
+            reasoning_effort="medium",
+            store=False,
+            client=client,
+        )
+        output = await adapter.generate(request())
+
+    assert captured["url"] == "https://provider.example/v1/responses"
+    assert captured["authorization"] == "Bearer secret-value"
+    assert captured["accept"] == "text/event-stream"
+    assert isinstance(captured["body"], dict)
+    body = captured["body"]
+    assert body["stream"] is True
+    assert body["input"][0]["role"] == "system"
+    assert body["input"][0]["content"][0]["type"] == "input_text"
+    assert body["text"]["format"] == {
+        "type": "json_schema",
+        "name": "outreach_response",
+        "strict": True,
+        "schema": {"type": "object"},
+    }
+    assert body["reasoning"] == {"effort": "medium"}
+    assert body["max_output_tokens"] == 800
+    assert body["store"] is False
+    assert output.body == "Hello"
+    assert output.retry_count == 0
+    assert output.input_tokens == 234
+    assert output.output_tokens == 67
+
+
+@pytest.mark.asyncio
+async def test_retries_provider_error_embedded_in_responses_stream() -> None:
+    attempts = 0
+    failure_events = [
+        {
+            "type": "error",
+            "error": {
+                "type": "service_unavailable_error",
+                "code": "server_is_overloaded",
+                "message": "Private provider detail.",
+            },
+        },
+        {
+            "type": "response.failed",
+            "response": {
+                "error": {
+                    "code": "server_is_overloaded",
+                    "message": "Private provider detail.",
+                }
+            },
+        },
+    ]
+    failure_stream = "\n\n".join(
+        f"data: {json.dumps(event)}" for event in failure_events
+    )
+
+    async def handler(_http_request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            return httpx.Response(
+                200,
+                text=failure_stream,
+                headers={"Content-Type": "text/event-stream"},
+            )
+        return httpx.Response(
+            200,
+            text=responses_stream(),
+            headers={"Content-Type": "text/event-stream"},
+        )
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        adapter = OpenAICompatibleLLM(
+            base_url="https://provider.example/v1",
+            model="responses-model",
+            api_mode="responses_stream",
+            max_retries=1,
+            retry_backoff_base_seconds=0,
+            client=client,
+        )
+        output = await adapter.generate(request())
+
+    assert attempts == 2
+    assert output.retry_count == 1
 
 
 @pytest.mark.asyncio
@@ -544,6 +686,7 @@ def test_default_client_receives_prompt_transport_limits() -> None:
             llm_max_output_tokens=800,
             llm_store=False,
             llm_reasoning_effort="medium",
+            llm_api_mode="responses_stream",
         )
     )
 
@@ -552,6 +695,8 @@ def test_default_client_receives_prompt_transport_limits() -> None:
     assert client.max_output_tokens == 800
     assert client.store is False
     assert client.reasoning_effort == "medium"
+    assert client.api_mode == "responses_stream"
+    assert client.endpoint == "http://127.0.0.1:11434/v1/responses"
 
 
 def test_compatible_provider_requires_base_url() -> None:

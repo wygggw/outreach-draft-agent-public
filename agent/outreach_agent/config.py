@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     llm_model: str = "fake-model"
     llm_base_url: str | None = None
     llm_api_key: SecretStr | None = None
+    llm_api_mode: Literal["chat_completions", "responses_stream"] = "chat_completions"
     llm_timeout_seconds: float = Field(default=30.0, gt=0, le=300)
     llm_max_retries: int = Field(default=2, ge=0, le=5)
     llm_retry_backoff_base_seconds: float = Field(default=0.5, ge=0, le=30)

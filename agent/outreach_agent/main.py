@@ -96,6 +96,7 @@ def build_default_client(settings: Settings) -> LLMClient:
         base_url=settings.llm_base_url,
         model=settings.llm_model,
         api_key=api_key,
+        api_mode=settings.llm_api_mode,
         timeout_seconds=settings.llm_timeout_seconds,
         max_retries=settings.llm_max_retries,
         retry_backoff_base_seconds=settings.llm_retry_backoff_base_seconds,
