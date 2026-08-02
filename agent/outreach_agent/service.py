@@ -923,6 +923,16 @@ class OutreachService:
                     retry_count=output.retry_count,
                     input_tokens=output.input_tokens,
                     output_tokens=output.output_tokens,
+                    strategy_id=(
+                        request.integration_context.strategy_id
+                        if request.integration_context is not None
+                        else None
+                    ),
+                    agent_config_version_id=(
+                        request.integration_context.agent_config_version_id
+                        if request.integration_context is not None
+                        else None
+                    ),
                 ),
             )
             self._observe_llm(

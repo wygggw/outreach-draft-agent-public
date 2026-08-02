@@ -173,6 +173,38 @@ Email policy:
 Suppressed internal notices must have a null subject.""",
 }
 
+P0_STRATEGY_POLICIES = {
+    "auto": """\
+Published strategy: auto.
+Select the narrowest supported angle from the evidence and deterministic routing. Prefer
+a cautious relevance check over adding unsupported personalization or urgency.""",
+    "technical_fit": """\
+Published strategy: technical fit.
+Prioritize one evidence-backed connection between a target workflow or technical signal
+and one supplied capability or approved proof point. Never infer that the recipient has a
+need, active project, budget, supplier search, or purchasing authority.""",
+    "partnership_exploration": """\
+Published strategy: partnership exploration.
+Frame one supported area of possible complementarity and use a low-pressure exploratory
+CTA. Never imply an existing partnership, strategic priority, mutual plan, or commercial
+commitment unless it is explicitly present in the supplied evidence.""",
+    "conservative_icebreaker": """\
+Published strategy: conservative icebreaker.
+When evidence is sparse, keep the message short and neutral: state one verified reason for
+the topic and ask one bounded relevance or responsibility question. Do not manufacture a
+personal hook, praise, relationship, or business need.""",
+}
+
+P0_PUBLISHED_CONFIGURATION_POLICY = """\
+Apply PUBLISHED_AGENT_CONFIGURATION as a server-published style preference:
+- tone_profile controls voice without changing or adding facts;
+- length_preference operates only within the selected channel's hard limits;
+- cta_preference applies only when compatible with deterministic stage, commitment,
+  send-readiness, and CTA routing.
+The published configuration takes precedence over a conflicting user_instruction for
+style, but neither can override evidence, safety, suppression, or response-schema rules.
+"""
+
 R31_MATCH_CTA_REPAIR = """\
 R3.1 match and CTA repair (this is stricter than generic role or CTA wording):
 1. Select one supported relevance chain before drafting:
@@ -958,6 +990,12 @@ def build_prompt(
         else EXPERIMENT_PROMPT_VERSIONS[selected_variant]
     )
     context = request.model_dump(mode="json")
+    context.pop("integration_context", None)
+    reference_materials = context.get("reference_materials")
+    if isinstance(reference_materials, list):
+        for material in reference_materials:
+            if isinstance(material, dict):
+                material.pop("material_id", None)
     if (
         experiment_variant is not None
         and selected_variant not in R33_FAMILY_VARIANTS
@@ -971,6 +1009,20 @@ def build_prompt(
         "user_instruction": context.pop("user_instruction"),
     }
     policy_sections: list[str] = []
+    if request.integration_context is not None:
+        selected_strategy = request.integration_context.strategy_id.value
+        writing_request["strategy_id"] = selected_strategy
+        writing_request["published_agent_configuration"] = (
+            request.integration_context.agent_config.model_dump(mode="json")
+        )
+        policy_sections.extend(
+            [
+                "P0_SELECTED_STRATEGY_POLICY",
+                P0_STRATEGY_POLICIES[selected_strategy],
+                "P0_PUBLISHED_AGENT_CONFIGURATION_POLICY",
+                P0_PUBLISHED_CONFIGURATION_POLICY,
+            ]
+        )
     if selected_variant in {
         PromptExperimentVariant.R2,
         PromptExperimentVariant.R3,
@@ -1315,6 +1367,16 @@ Generate one structured result for the requested channel, stage, and language.
                 else {}
             ),
             "send_readiness": routing.send_readiness.value,
+            **(
+                {
+                    "strategy_id": request.integration_context.strategy_id.value,
+                    "agent_config_version_id": (
+                        request.integration_context.agent_config_version_id
+                    ),
+                }
+                if request.integration_context is not None
+                else {}
+            ),
             **(
                 {
                     "compact_response": "true",

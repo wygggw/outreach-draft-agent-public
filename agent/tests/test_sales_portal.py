@@ -41,7 +41,7 @@ def test_portal_serves_runtime_config_without_exposing_api_key() -> None:
     assert 'product: {' in response.text
     assert 'sender: { name: "Alex Morgan"' not in response.text
     assert '<select id="language">' in response.text
-    assert 'id="customLanguage"' in response.text
+    assert 'id="customLanguage"' not in response.text
     assert 'id="customCampaign"' in response.text
     assert 'window.prefillOutreachSender' in response.text
     assert "当前页面来自已经停用的旧 4173 端口" in response.text
@@ -51,14 +51,14 @@ def test_portal_serves_runtime_config_without_exposing_api_key() -> None:
     assert "模型服务暂时不可用，系统已自动重试但仍未成功" in response.text
     assert "userFacingGenerationErrors" in response.text
     assert 'value="Simplified Chinese"' in response.text
-    assert 'value="Traditional Chinese"' in response.text
     assert 'value="German"' in response.text
-    assert 'value="Spanish"' in response.text
-    assert 'value="French"' in response.text
     assert 'value="Portuguese"' in response.text
-    assert 'value="Italian"' in response.text
-    assert 'value="Japanese"' in response.text
-    assert 'value="Korean"' in response.text
+    assert 'value="Traditional Chinese"' not in response.text
+    assert 'value="Spanish"' not in response.text
+    assert 'value="French"' not in response.text
+    assert 'value="Italian"' not in response.text
+    assert 'value="Japanese"' not in response.text
+    assert 'value="Korean"' not in response.text
 
 
 def test_portal_proxy_injects_api_key_server_side() -> None:

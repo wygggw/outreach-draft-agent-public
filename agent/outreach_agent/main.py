@@ -155,7 +155,7 @@ def create_app(
 
     application = FastAPI(
         title=app_settings.app_name,
-        version="0.3.0",
+        version="0.4.0",
         lifespan=lifespan,
         docs_url="/docs" if app_settings.app_enable_docs else None,
         redoc_url="/redoc" if app_settings.app_enable_docs else None,

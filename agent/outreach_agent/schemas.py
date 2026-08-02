@@ -18,6 +18,16 @@ ResponseListItem = Annotated[
     StringConstraints(strip_whitespace=True, min_length=1, max_length=2_000),
 ]
 SOURCE_FIELD_PATTERN = r"^[A-Za-z_][A-Za-z0-9_.\[\]-]*$"
+INTEGRATION_ID_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+IntegrationIdentifier = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=128,
+        pattern=INTEGRATION_ID_PATTERN,
+    ),
+]
 
 
 class Channel(StrEnum):
@@ -33,6 +43,38 @@ class OutreachStage(StrEnum):
     FIRST_TOUCH = "first_touch"
     FOLLOW_UP = "follow_up"
     RE_ENGAGEMENT = "re_engagement"
+
+
+class OutreachStrategy(StrEnum):
+    """Published P0 strategy choices exposed by the Companies workspace."""
+
+    AUTO = "auto"
+    TECHNICAL_FIT = "technical_fit"
+    PARTNERSHIP_EXPLORATION = "partnership_exploration"
+    CONSERVATIVE_ICEBREAKER = "conservative_icebreaker"
+
+
+class ToneProfile(StrEnum):
+    """Bounded brand-voice choices publishable by an AI administrator."""
+
+    CALM_PROFESSIONAL = "calm_professional"
+    CONCISE_TECHNICAL = "concise_technical"
+    WARM_EXPLORATORY = "warm_exploratory"
+
+
+class LengthPreference(StrEnum):
+    """Preferred draft length within the selected channel's hard limits."""
+
+    COMPACT = "compact"
+    BALANCED = "balanced"
+
+
+class CtaPreference(StrEnum):
+    """Preferred CTA shape, subject to deterministic stage and readiness gates."""
+
+    RELEVANCE_QUESTION = "relevance_question"
+    RESOURCE_OFFER = "resource_offer"
+    SCOPE_CHECK = "scope_check"
 
 
 class SendReadinessStatus(StrEnum):
@@ -205,9 +247,45 @@ class InteractionEvent(StrictModel):
     note: str = Field(min_length=1, max_length=4_000)
 
 
+class PublishedAgentConfiguration(StrictModel):
+    """Bounded, published AI settings resolved by the BridgeX backend."""
+
+    tone_profile: ToneProfile
+    length_preference: LengthPreference
+    cta_preference: CtaPreference
+
+
+class IntegrationContext(StrictModel):
+    """Trusted IDs resolved by the BridgeX backend, never by browser text input.
+
+    The object is optional so existing standalone clients remain compatible. When it is
+    present, every identity/configuration reference is required and immutable for the
+    duration of one generation request.
+    """
+
+    workspace_id: IntegrationIdentifier
+    sender_profile_id: IntegrationIdentifier
+    company_id: IntegrationIdentifier
+    contact_id: IntegrationIdentifier
+    strategy_id: OutreachStrategy
+    agent_config_version_id: IntegrationIdentifier
+    agent_config: PublishedAgentConfiguration
+    material_ids: list[IntegrationIdentifier] = Field(default_factory=list, max_length=5)
+
+    @field_validator("material_ids")
+    @classmethod
+    def validate_material_ids(cls, values: list[str]) -> list[str]:
+        """Reject duplicate material references before any content is resolved."""
+
+        if len(set(values)) != len(values):
+            raise ValueError("material_ids must be unique")
+        return values
+
+
 class ReferenceMaterial(StrictModel):
     """Text extracted from one caller-provided reference file."""
 
+    material_id: IntegrationIdentifier | None = None
     source_name: str = Field(min_length=1, max_length=255)
     media_type: str = Field(min_length=1, max_length=100)
     content: str = Field(min_length=1, max_length=50_000)
@@ -268,6 +346,7 @@ class OutreachRequest(StrictModel):
     compliance_constraints: list[str] = Field(default_factory=list, max_length=20)
     user_instruction: str | None = Field(default=None, max_length=4_000)
     reference_materials: list[ReferenceMaterial] = Field(default_factory=list, max_length=5)
+    integration_context: IntegrationContext | None = None
 
     @field_validator("compliance_constraints")
     @classmethod
@@ -283,6 +362,25 @@ class OutreachRequest(StrictModel):
         total_characters = sum(len(item.content) for item in self.reference_materials)
         if total_characters > 100_000:
             raise ValueError("reference materials must contain at most 100000 characters")
+
+        if self.integration_context is not None:
+            expected_ids = self.integration_context.material_ids
+            resolved_ids = [
+                item.material_id
+                for item in self.reference_materials
+                if item.material_id is not None
+            ]
+            if len(resolved_ids) != len(self.reference_materials):
+                raise ValueError(
+                    "integrated reference materials must include material_id"
+                )
+            if len(set(resolved_ids)) != len(resolved_ids):
+                raise ValueError("reference material_ids must be unique")
+            if set(expected_ids) != set(resolved_ids):
+                raise ValueError(
+                    "integration_context.material_ids must match resolved reference "
+                    "materials"
+                )
         return self
 
 
@@ -333,6 +431,8 @@ class GenerationMetadata(StrictModel):
     retry_count: int = Field(ge=0, le=100)
     input_tokens: int | None = Field(default=None, ge=0)
     output_tokens: int | None = Field(default=None, ge=0)
+    strategy_id: OutreachStrategy | None = None
+    agent_config_version_id: IntegrationIdentifier | None = None
 
 
 class FactReference(StrictModel):

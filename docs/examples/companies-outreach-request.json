@@ -1,0 +1,56 @@
+{
+  "channel": "linkedin",
+  "stage": "first_touch",
+  "language": "English",
+  "sender": {
+    "name": "Jordan Lee",
+    "title": "Business Development Manager"
+  },
+  "sender_company": {
+    "name": "Example Bio Services",
+    "description": "A fictional development services company."
+  },
+  "product": {
+    "name": "Early Process Development",
+    "description": "A fictional service used only for documentation.",
+    "proof_points": [
+      "Documented quality process"
+    ]
+  },
+  "target_company": {
+    "name": "Target Therapeutics",
+    "known_signals": [
+      "Published an early research program."
+    ]
+  },
+  "contact": {
+    "name": "Alex Morgan",
+    "title": "R&D Director",
+    "current_company": "Target Therapeutics"
+  },
+  "reference_materials": [
+    {
+      "material_id": "mat_001",
+      "source_name": "approved-overview.txt",
+      "media_type": "text/plain",
+      "content": "Approved fictional material for an early research workflow."
+    }
+  ],
+  "user_instruction": "Keep the message factual and avoid hype.",
+  "integration_context": {
+    "workspace_id": "ws_001",
+    "sender_profile_id": "sender_001",
+    "company_id": "company_001",
+    "contact_id": "contact_001",
+    "strategy_id": "technical_fit",
+    "agent_config_version_id": "cfg_2026_08_02_v1",
+    "agent_config": {
+      "tone_profile": "concise_technical",
+      "length_preference": "compact",
+      "cta_preference": "relevance_question"
+    },
+    "material_ids": [
+      "mat_001"
+    ]
+  }
+}
