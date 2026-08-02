@@ -1,12 +1,13 @@
 # Outreach Draft Agent Runtime
 
-本目录包含当前候选 FastAPI 服务、销售 Portal、R3.5 Prompt、OpenAI-compatible 模型适配、文件解析、安全控制、测试和容器配置。
+本目录包含 FastAPI 服务、开发 Portal、R3.5 Prompt、OpenAI-compatible 模型适配、文件解析、安全控制、测试和容器配置。
 
 ## 能力
 
 - LinkedIn 与 Email；
 - `first_touch`、`follow_up`、`re_engagement`；
 - 发件人、我方公司、产品、目标公司和联系人结构化输入；
+- Companies 可信 ID、已发布方案和 AI 配置版本追踪；
 - 自然语言写作要求；
 - PDF、DOCX、PPTX、TXT、Markdown 文件输入；
 - 联系人角色、公司—产品匹配、CTA、信息缺口和冲突分析；
@@ -15,7 +16,7 @@
 - 事实来源追踪；
 - 可选目标公司公开信息预览；
 - 超时、有限重试、统一错误、请求 ID、日志和指标；
-- 只读、非 root 容器候选。
+- 只读、非 root 容器配置。
 
 本服务只生成草稿，不发送消息。
 
@@ -38,6 +39,7 @@ uv run uvicorn outreach_agent.main:app --reload
 - `GET /docs`
 - `GET /demo`
 - `POST /v1/outreach/generate`
+- `POST /v1/outreach/preflight`
 - `POST /v1/outreach/generate-with-files`
 - `POST /v1/materials/extract`
 - `GET /v1/research/status`
@@ -52,7 +54,7 @@ uv sync --locked
 uv run uvicorn outreach_agent.main:app --reload
 ```
 
-本地默认使用 FakeLLM，不需要 API Key，也不会联网。它用于验证接口契约、结构化输出和安全流程，不代表 `r35` 的真实文案质量；正式候选的模型运行证据位于 `evaluation/model-run/`。
+本地默认使用 FakeLLM，不需要 API Key，也不会联网。它用于验证接口契约、结构化输出和安全流程，不代表任何真实模型的文案质量。
 
 ### 健康检查
 
@@ -160,7 +162,9 @@ $response | ConvertTo-Json -Depth 10
     "duration_ms": 0,
     "retry_count": 0,
     "input_tokens": null,
-    "output_tokens": null
+    "output_tokens": null,
+    "strategy_id": null,
+    "agent_config_version_id": null
   }
 }
 ```
@@ -240,35 +244,15 @@ Portal 明确区分三类资料：
 2. 目标联系人；
 3. 目标公司。
 
-发件人姓名、职位、公司和产品均可编辑，不再由页面硬编码。独立版需要手动填写；接入已有网站时，可由已认证的登录账户或 CRM 调用 `window.prefillOutreachSender(profile)` 自动预填。所有预填字段仍在页面中可见、可修改并需要人工确认。目标公司网站只用于目标公司研究，不能用于推断发件人身份。
+独立 Portal 需要手动填写发件人资料，只用于开发验收。正式接入 Companies 时，浏览器把业务 ID 和用户选择交给受信 BFF；BFF 按登录用户与 workspace 鉴权后解析账户、联系人、材料和已发布 AI 配置，再使用服务间凭据调用 Agent。浏览器不能直接向 Agent 声称内部 ID 或材料归属。
 
-示例：
-
-```javascript
-window.prefillOutreachSender({
-  name: "Lucía Fernández",
-  title: "Business Development Lead",
-  sender_company: {
-    name: "Andes BioSolutions",
-    description: "A life-science services company.",
-    website: "https://example.com"
-  },
-  product: {
-    name: "Early Development Advisory",
-    description: "Supports evidence-based development planning.",
-    proof_points: ["Documented stage-gated review"],
-    limitations: ["Do not claim unverified manufacturing capacity"]
-  }
-});
-```
-
-页面中的三个方案是可选资料模板，不是业务分类上限；“自定义方案”可以填写任意销售场景。
+完整字段映射、方案枚举和传输规则见 [`../docs/companies-integration.md`](../docs/companies-integration.md)。
 
 联系人至少需要 LinkedIn URL，或足以识别角色的已有信息。只有资料不足时，Agent 会保守生成或返回 `needs_more_information`，不会静默补全。
 
 ## 模型配置
 
-接近生产的候选运行固定使用已完成开发者自评的 Prompt；对外正式发布仍需独立评审：
+以下是生产模式所需配置的通用示例。正式发布仍需组织自己的模型评测、人工复核和安全审批：
 
 ```dotenv
 APP_ENV=production
@@ -332,14 +316,13 @@ RESEARCH_MAX_RESULTS=5
 
 研究范围只包括目标公司公开信息。Portal 先展示标题、URL、摘要、来源类型和可信度，用户选择后才进入生成请求。系统不绕过 LinkedIn 登录、反爬或平台限制。
 
-## 测试与质量门禁
+## 测试
 
 ```powershell
 uv run pytest
 uv run ruff check .
 uv run mypy outreach_agent
 uv lock --check
-uv run python -m scripts.check_quality_gate --json
 ```
 
 离线结构回归：
@@ -348,11 +331,10 @@ uv run python -m scripts.check_quality_gate --json
 uv run python -m scripts.run_structural_evaluation
 ```
 
-评测运行器和全新案例演示：
+评测运行器：
 
 ```powershell
 uv run python -m scripts.run_evaluation --help
-uv run python -m scripts.run_final_demo
 ```
 
 ## 容器

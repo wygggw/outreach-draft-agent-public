@@ -150,6 +150,33 @@ def test_health(client: TestClient) -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_generate_echoes_published_strategy_and_config_version(
+    client: TestClient,
+    payload: dict[str, Any],
+) -> None:
+    payload["integration_context"] = {
+        "workspace_id": "ws_001",
+        "sender_profile_id": "sender_001",
+        "company_id": "company_001",
+        "contact_id": "contact_001",
+        "strategy_id": "conservative_icebreaker",
+        "agent_config_version_id": "cfg_2026_08_02_v1",
+        "agent_config": {
+            "tone_profile": "calm_professional",
+            "length_preference": "compact",
+            "cta_preference": "relevance_question",
+        },
+        "material_ids": [],
+    }
+
+    response = client.post("/v1/outreach/generate", json=payload)
+
+    assert response.status_code == 200
+    generation = response.json()["generation"]
+    assert generation["strategy_id"] == "conservative_icebreaker"
+    assert generation["agent_config_version_id"] == "cfg_2026_08_02_v1"
+
+
 def test_sales_portal_is_disabled_by_default(client: TestClient) -> None:
     assert client.get("/portal").status_code == 404
 
@@ -278,9 +305,10 @@ def test_local_sales_portal_uses_r35_without_exposing_the_api_key(
     assert 'window.OUTREACH_API_BASE="/portal-api"' in page.text
     assert api_key not in page.text
     assert '<select id="language">' in page.text
-    assert 'value="custom">其他语言（自定义）' in page.text
     assert 'value="German"' in page.text
-    assert 'value="Japanese"' in page.text
+    assert 'value="Portuguese"' in page.text
+    assert 'value="Japanese"' not in page.text
+    assert 'value="custom">其他语言（自定义）' not in page.text
     assert portal_response.status_code == 200
     assert (
         portal_response.json()["generation"]["prompt_version"]
