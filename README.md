@@ -4,6 +4,15 @@
 
 Agent 只生成草稿，不登录 LinkedIn 或邮箱，也不自动发送消息。
 
+## 公开界面评审
+
+管理层或其他评审人无需安装代码，可以直接查看本轮设计的两套高清界面：
+
+- [销售端：Companies 联系人触达工作台](design-review/README.md#01--销售端companies-联系人触达工作台)
+- [管理端：后台 AI 配置中心](design-review/README.md#02--管理端后台-ai-配置中心)
+
+两张图、界面边界和建议评审问题统一整理在 [`design-review/README.md`](design-review/README.md)。
+
 ## 公开范围
 
 公开仓库包含：
