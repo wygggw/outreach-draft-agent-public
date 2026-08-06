@@ -10,8 +10,8 @@ Agent 只生成草稿，不登录 LinkedIn 或邮箱，也不自动发送消息�
 
 - [在线体验：UI 评审页面](https://wygggw.github.io/outreach-draft-agent-public/design-review/)
 - [下载：PDF 评审稿](design-review/bridgex-ui-design-review.pdf)
-- [销售端：Companies 联系人触达工作台 2× 高清图](design-review/01-companies-outreach-workspace-2x.png)
-- [管理端：后台 AI 配置中心 2× 高清图](design-review/02-admin-ai-config-center-2x.png)
+- [销售端：Companies 联系人触达工作台高清图](design-review/01-companies-outreach-workspace.png)
+- [管理端：后台 AI 配置中心高清图](design-review/02-admin-ai-config-center.png)
 
 网页用于切换查看和放大界面，PDF 适合下载、转发与批注；两张图、界面边界和建议评审问题也保留在 [`design-review/README.md`](design-review/README.md)。
 

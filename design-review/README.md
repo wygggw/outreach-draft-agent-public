@@ -11,9 +11,9 @@
 
 面向普通销售 / BD 用户。用户在公司与联系人上下文中确认发送身份，选择渠道、阶段、语言和策略，补充本次资料，然后生成并人工审核草稿。
 
-[点击查看 2× 高清原图](01-companies-outreach-workspace-2x.png)
+[点击查看高清原图](01-companies-outreach-workspace.png)
 
-![Companies 联系人触达工作台](01-companies-outreach-workspace-2x.png)
+![Companies 联系人触达工作台](01-companies-outreach-workspace.png)
 
 建议评审：
 
@@ -26,9 +26,9 @@
 
 面向 Workspace Admin / Platform Admin。管理员管理业务知识、可用证据、策略、渠道阶段、合规边界和模型发布版本，并在发布前运行不会真实发送的测试。
 
-[点击查看 2× 高清原图](02-admin-ai-config-center-2x.png)
+[点击查看高清原图](02-admin-ai-config-center.png)
 
-![后台 AI 配置中心](02-admin-ai-config-center-2x.png)
+![后台 AI 配置中心](02-admin-ai-config-center.png)
 
 建议评审：
 
