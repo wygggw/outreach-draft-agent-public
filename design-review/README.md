@@ -2,13 +2,18 @@
 
 本页用于公开评估本轮 P0 产品原型。图片只展示界面与流程设计，不包含真实系统凭据，也不代表 Companies、Contacts、草稿数据库或发送服务已经全部接通。
 
+## 评审入口
+
+- [在线体验 UI 评审页面](https://wygggw.github.io/outreach-draft-agent-public/design-review/)
+- [下载 PDF 评审稿](bridgex-ui-design-review.pdf)
+
 ## 01 · 销售端：Companies 联系人触达工作台
 
 面向普通销售 / BD 用户。用户在公司与联系人上下文中确认发送身份，选择渠道、阶段、语言和策略，补充本次资料，然后生成并人工审核草稿。
 
-[点击查看原尺寸图片](01-companies-outreach-workspace.png)
+[点击查看 2× 高清原图](01-companies-outreach-workspace-2x.png)
 
-![Companies 联系人触达工作台](01-companies-outreach-workspace.png)
+![Companies 联系人触达工作台](01-companies-outreach-workspace-2x.png)
 
 建议评审：
 
@@ -21,9 +26,9 @@
 
 面向 Workspace Admin / Platform Admin。管理员管理业务知识、可用证据、策略、渠道阶段、合规边界和模型发布版本，并在发布前运行不会真实发送的测试。
 
-[点击查看原尺寸图片](02-admin-ai-config-center.png)
+[点击查看 2× 高清原图](02-admin-ai-config-center-2x.png)
 
-![后台 AI 配置中心](02-admin-ai-config-center.png)
+![后台 AI 配置中心](02-admin-ai-config-center-2x.png)
 
 建议评审：
 
